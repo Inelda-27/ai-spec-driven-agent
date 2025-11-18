@@ -1,0 +1,41 @@
+services:
+  specagent-api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: specagent-api
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    env_file:
+      - .env
+    environment:
+      - LOG_LEVEL=info
+    volumes:
+      - ./specagent:/app/specagent
+      - ./api:/app/api
+    networks:
+      - specagent-network
+
+  specagent-ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    container_name: specagent-ui
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - API_URL=http://localhost:8002
+    volumes:
+      - ./ui:/app
+      - /app/node_modules
+    networks:
+      - specagent-network
+    depends_on:
+      - specagent-api
+
+networks:
+  specagent-network:
+    driver: bridge
+
